@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Un favor del Viento para ti</title>
+<style>
+/* ── RESET BASE ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body, html {
+  width: 100%; height: 100%;
+  font-family: Georgia, 'Times New Roman', serif;
+  background: #0a1a14;
+  color: #f0ede6;
+  overflow: hidden;
+}
+
+/* ── PÁGINAS DE INTRODUCCIÓN ── */
+.intro-page {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background-size: cover;
+  background-position: center;
+  transition: transform 1.2s ease, opacity 1s ease;
+  z-index: 100;
+}
+
+.intro-page::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 12, 8, 0.75);
+  z-index: 0;
+}
+
+#intro-1 { background-image: url('fondo-intro1.jpg'); }
+#intro-2 {
+  background-image: url('fondo-intro2.jpg');
+  transform: translateX(100%);
+  opacity: 0;
+}
+
+.intro-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 450px;
+  max-height: 90vh; /* Evita que la caja se salga de la pantalla */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.chibi-img {
+  width: min(150px, 35vw);
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 15px rgba(0,0,0,0.8));
+  animation: flotar 3.5s ease-in-out infinite;
+  margin-bottom: -25px;
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0; /* Que el chibi no se aplaste */
+}
+
+@keyframes flotar {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-10px); }
+}
+
+.venti-box {
+  width: 100%;
+  background: rgba(8, 22, 16, 0.96);
+  border: 1px solid #4aab93;
+  border-radius: 20px;
+  padding: 35px 20px 25px;
+  text-align: center;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.8);
+  position: relative;
+  z-index: 1;
+  
+  /* AJUSTE PARA TEXTO LARGO */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; 
+}
+
+/* Contenedor con scroll interno para el texto */
+.text-scroll {
+  overflow-y: auto;
+  padding-right: 5px;
+  margin-bottom: 15px;
+  max-height: 40vh; /* Límite de altura para el texto */
+}
+
+/* Personalización de la barra de scroll */
+.text-scroll::-webkit-scrollbar { width: 4px; }
+.text-scroll::-webkit-scrollbar-thumb { background: #4aab93; border-radius: 10px; }
+
+.venti-box h2 {
+  font-size: 1.2rem;
+  color: #7ec8b8;
+  margin-bottom: 15px;
+  flex-shrink: 0;
+}
+
+.venti-box p {
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: rgba(240,237,230,0.9);
+  margin-bottom: 15px;
+}
+
+.btn-siguiente {
+  flex-shrink: 0;
+  align-self: center;
+  padding: 12px 30px;
+  background: transparent;
+  border: 1px solid #7ec8b8;
+  border-radius: 50px;
+  color: #7ec8b8;
+  font-family: Georgia, serif;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn-siguiente:active { background: #7ec8b8; color: #0a1a14; }
+
+/* ── PANTALLA DE TARJETA ── */
+#card-screen {
+  display: none;
+  position: fixed;
+  inset: 0;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: #0a1a14 url('fondo-tarjeta.jpg') center/cover no-repeat;
+  z-index: 100;
+}
+
+.heart-wrap {
+  width: min(300px, 80vw);
+  height: min(300px, 80vw);
+  cursor: pointer;
+}
+
+.heart-wrap svg { width: 100%; height: 100%; overflow: visible; }
+
+.page-slide {
+  display: none;
+  width: 300px;
+  height: 267px;
+}
+
+.page-slide.active { display: flex; justify-content: center; align-items: center; }
+
+.portada-img { width: 100%; height: 100%; object-fit: cover; }
+.foto-interior { width: 100%; height: 100%; object-fit: contain; }
+
+/* ── PANTALLA FINAL ── */
+#final-screen {
+  display: none;
+  position: fixed;
+  inset: 0;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: #0a1a14 url('fondo-tarjeta.jpg') center/cover no-repeat;
+  z-index: 100;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+
+.final-msg {
+  color: #fff;
+  text-shadow: 0 0 20px rgba(255,77,109,0.8);
+  font-size: 1.8rem;
+  text-align: center;
+  padding: 20px;
+}
+
+#petals-container { position: fixed; inset: 0; pointer-events: none; z-index: 9999; display: none; }
+.petal { position: absolute; background: #ffb7c5; border-radius: 60% 0 60% 0; animation: caer linear infinite; }
+@keyframes caer {
+  0%   { transform: translateY(-5vh) rotate(0deg); opacity: 0; }
+  100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+}
+</style>
+</head>
+<body>
+
+<div id="petals-container"></div>
+
+<audio id="bg-music" loop>
+  <source src="audio.mp3" type="audio/mpeg">
+</audio>
+
+<div id="intro-1" class="intro-page">
+  <div class="intro-inner">
+    <img src="chibi1 .png" class="chibi-img">
+    <div class="venti-box">
+      <h2>¡Hola, alma querida!</h2>
+      <div class="text-scroll">
+        <p>Seguramente te sorprenda ver a este bardo por aquí, ¿verdad? No suelo prestar mis rimas para cualquier tarea, pero cuando alguien me habla de ti con tanto brillo en los ojos, ni siquiera el Arconte Anemo puede negarse.</p>
+        <p>He viajado por valles y montañas, he escuchado miles de canciones, pero ninguna tiene una armonía tan hermosa como la que nace de la persona que me pidió escribir esto para ti.</p>
+      </div>
+      <button class="btn-siguiente" onclick="nextIntro()">✦ Continuar ✦</button>
+    </div>
+  </div>
+</div>
+
+<div id="intro-2" class="intro-page">
+  <div class="intro-inner">
+    <img src="chibi2.png" class="chibi-img">
+    <div class="venti-box">
+      <h2>Un regalo para tu corazón</h2>
+      <div class="text-scroll">
+        <p>Quien me envió a buscarte quería que supieras que, así como el viento siempre encuentra el camino de regreso a casa, sus pensamientos siempre encuentran el camino hacia ti.</p>
+        <p><em>"Que las corrientes ascendentes guíen tus pasos y que esta melodía te recuerde, hoy y siempre, que eres el tesoro más valioso de su mundo."</em></p>
+      </div>
+      <button class="btn-siguiente" onclick="startExperience()">✦ Abrir mi regalo ✦</button>
+    </div>
+  </div>
+</div>
+
+<div id="card-screen">
+  <div class="heart-wrap" onclick="nextPage()">
+    <svg viewBox="0 0 340 320">
+      <defs>
+        <clipPath id="heartClip">
+          <path d="M170 295 C170 295 20 215 20 115 C20 48 108 28 170 98 C232 28 320 48 320 115 C320 215 170 295 170 295 Z"/>
+        </clipPath>
+      </defs>
+      <path d="M170 295 C170 295 20 215 20 115 C20 48 108 28 170 98 C232 28 320 48 320 115 C320 215 170 295 170 295 Z" fill="#0d1f18" stroke="#4aab93" stroke-width="1.5"/>
+      <foreignObject x="20" y="28" width="300" height="267" clip-path="url(#heartClip)">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="width:100%; height:100%;">
+          <div class="page-slide active" id="slide-0"><img src="portada-corazon.jpg" class="portada-img"></div>
+          <div class="page-slide" id="slide-1"><img src="foto1 .jpg" class="foto-interior"></div>
+          <div class="page-slide" id="slide-2"><img src="foto2.jpg" class="foto-interior"></div>
+          <div class="page-slide" id="slide-3"><img src="foto3.jpg" class="foto-interior"></div>
+        </div>
+      </foreignObject>
+    </svg>
+  </div>
+</div>
+
+<div id="final-screen">
+  <h1 class="final-msg">Te amo, eres la luz que ilumina mi vida</h1>
+</div>
+
+<script>
+function nextIntro() {
+  document.getElementById('intro-1').style.transform = 'translateX(-100%)';
+  document.getElementById('intro-1').style.opacity = '0';
+  document.getElementById('intro-2').style.transform = 'translateX(0)';
+  document.getElementById('intro-2').style.opacity = '1';
+}
+
+function startExperience() {
+  var music = document.getElementById('bg-music');
+  music.play();
+  document.getElementById('intro-2').style.opacity = '0';
+  setTimeout(function(){
+    document.getElementById('intro-1').style.display = 'none';
+    document.getElementById('intro-2').style.display = 'none';
+    document.getElementById('card-screen').style.display = 'flex';
+    document.getElementById('petals-container').style.display = 'block';
+    setInterval(crearPetalo, 300);
+  }, 900);
+}
+
+var slideActual = 0;
+function nextPage() {
+  var slides = document.querySelectorAll('.page-slide');
+  slides[slideActual].classList.remove('active');
+  slideActual++;
+  if (slideActual >= 4) {
+    document.getElementById('card-screen').style.display = 'none';
+    var fs = document.getElementById('final-screen');
+    fs.style.display = 'flex';
+    setTimeout(function(){ fs.style.opacity = '1'; }, 50);
+    return;
+  }
+  slides[slideActual].classList.add('active');
+}
+
+function crearPetalo() {
+  var p = document.createElement('div');
+  p.className = 'petal';
+  p.style.width = p.style.height = (Math.random() * 10 + 10) + 'px';
+  p.style.left = Math.random() * 100 + 'vw';
+  p.style.animationDuration = (Math.random() * 3 + 4) + 's';
+  document.getElementById('petals-container').appendChild(p);
+  setTimeout(() => p.remove(), 7000);
+}
+</script>
+</body>
+</html>
